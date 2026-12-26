@@ -46,6 +46,22 @@ type ActionCenterProps = {
   money: (value: number) => string
 }
 
+const STAGE_PRIORITY: Record<string, number> = {
+  'Proposal Sent': 5,
+  Interested: 4,
+  Replied: 3,
+  Contacted: 2,
+  'New Lead': 1,
+}
+
+function followUpPriority(lead: Lead) {
+  const status = getFollowUpSchedule(lead)[0]?.status
+  if (status === 'overdue') return 3
+  if (status === 'due') return 2
+  if (status === 'upcoming') return 1
+  return 0
+}
+
 export function ActionCenter({ leads, metrics, followUps, openActivity, onReviewFollowUp = () => {}, openOutreach, setForm, setModal, empty, money }: ActionCenterProps) {
   const overdue: Lead[] = followUps?.overdue || []
   const today: Lead[] = followUps?.today || []
@@ -53,7 +69,13 @@ export function ActionCenter({ leads, metrics, followUps, openActivity, onReview
     .filter(lead => !['Won', 'Lost'].includes(lead.status || 'New Lead'))
     .filter(lead => ['New Lead', 'Contacted', 'Replied', 'Interested', 'Proposal Sent'].includes(lead.status || 'New Lead'))
     .map(lead => ({ lead, score: lead.score ?? calculateLeadScore(lead).score, tier: lead.score_tier || calculateLeadScore(lead).scoreTier }))
-    .sort((a, b) => b.score - a.score)
+    // Buyer intent and an active promised next step outrank an unqualified high-fit score.
+    .sort((a, b) =>
+      (STAGE_PRIORITY[b.lead.status || 'New Lead'] || 0) - (STAGE_PRIORITY[a.lead.status || 'New Lead'] || 0) ||
+      followUpPriority(b.lead) - followUpPriority(a.lead) ||
+      b.score - a.score ||
+      Number(b.lead.deal_value || 0) - Number(a.lead.deal_value || 0)
+    )
     .slice(0, 3)
 
   const priority = activeNeedingAction.map(({ lead, score, tier }) => ({
@@ -73,9 +95,9 @@ export function ActionCenter({ leads, metrics, followUps, openActivity, onReview
         <div>
           <div className="eyebrow">TODAY'S FOCUS</div>
           <h2>Next best actions</h2>
-          <p>Keep the sales workflow moving without guessing what to do next.</p>
+          <p>Prioritize buyer intent and active next steps before cold lead scores.</p>
         </div>
-        <span className="panelBadge"><Target /> {priority.length ? `Top ${priority.length} by score` : 'All clear'}</span>
+        <span className="panelBadge"><Target /> {priority.length ? `Top ${priority.length} priorities` : 'All clear'}</span>
       </div>
 
       <div className="actionStats">

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
+import './OpportunityCentre.css'
 import { BriefcaseBusiness, CalendarDays, Download, Plus, RefreshCw, Search, X } from 'lucide-react'
 
 const CATEGORIES = [
@@ -111,7 +113,7 @@ export function OpportunityCentre({ supabase, ownerId, leads = [] }: { supabase:
     setError(''); setShowForm(true)
   }
 
-  async function save(event: React.FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!draft.title.trim()) return
     setSaving(true); setError(''); setNotice('')

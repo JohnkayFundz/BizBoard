@@ -89,7 +89,7 @@ MVP interactions:
 - Rollback drops only `crm_opportunities` and its dependent objects. It is destructive to opportunity rows created after rollout and should only be used intentionally.
 - Before any production migration: verify the SQL in a disposable/dev Supabase branch, inspect generated SQL and RLS behavior as an authenticated owner and a second non-owner, run project security/health checks, then request explicit approval.
 
-## 7. Test plan
+## 7. Current branch implementation\n\nThe first authenticated Opportunity Centre UI has now been added on this feature branch. It includes category and status filters, search, create/edit/delete, deadline and next-action fields, optional CRM lead linking, NGN-only value totals (to avoid mixing currencies), CSV export, loading/empty/error states and responsive layout. The app sidebar links to the new section. The component reads and writes only `crm_opportunities`; it does not modify existing leads. Category-specific supporting context can be captured in notes in this first pass; structured `details` fields can be added as a follow-on once the actual category requirements are agreed.\n\n## 8. Test plan
 
 1. Migration applies cleanly in an isolated development database.
 2. Authenticated owner can create/read/update/delete their own opportunity.
@@ -102,10 +102,10 @@ MVP interactions:
 9. UI validation, loading, empty, error and success states are tested.
 10. Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build` before preview deployment.
 
-## 8. Known existing security observations (not changed)
+## 9. Known existing security observations (not changed)
 
 The Supabase security checks currently report leaked-password protection disabled and mutable search_path warnings for two existing functions (`public.sync_crm_lead_sequence_status` and `sandbox.fn_trigger_lead_webhook`). These are pre-existing and outside this feature's migration. Review them separately; do not bundle unrelated auth/function changes into the Opportunity Centre rollout.
 
-## 9. Next implementation gate
+## 10. Next implementation gate
 
-After review of these design artifacts, the next step is to implement the UI and data-access layer on this feature branch, run tests, and publish a preview for review. Only after preview acceptance should a separately approved database migration and production rollout be considered.
+The UI and data-access layer are now present on this feature branch. Next, run tests and publish a preview for review. The database migration remains unapplied. Only after preview acceptance should a separately approved database migration and production rollout be considered.

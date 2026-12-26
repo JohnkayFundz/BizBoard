@@ -112,7 +112,7 @@ export function ActionCenter({ leads, metrics, followUps, openActivity, onReview
             <div className={`actionItem action-${tone}`} key={lead.id}>
               <div className="actionScore"><span className={`scoreBadge score-${tier.toLowerCase()}`}>{tier==='Hot'?'🔥':tier==='Warm'?'⚡':'❄️'} <b>{score}</b></span></div><div className="actionIcon">{label.includes('follow-up') || label.includes('Due') ? <CalendarClock /> : <MessageSquare />}</div>
               <div className="actionMain">
-                <strong>{(lead.company || 'Unnamed lead').replace(/\\s*[—-]\\s*Website\\s*$/i, '')}</strong>
+                <strong>{(lead.company || 'Unnamed lead').replace(/\s*[—-]\s*Website\s*$/i, '')}</strong>
                 <small>{label}{getFollowUpSchedule(lead)[0]?.scheduled_for ? ` · ${new Date(getFollowUpSchedule(lead)[0].scheduled_for).toLocaleDateString('en-NG')}` : ''} · Score {score}</small>
               </div>
               <div className="actionButtons">

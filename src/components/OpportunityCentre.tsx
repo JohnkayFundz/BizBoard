@@ -93,7 +93,7 @@ export function OpportunityCentre({ supabase, ownerId, leads = [] }: { supabase:
     total: items.length,
     active: items.filter(item => !['won', 'declined', 'not_eligible', 'closed'].includes(item.status)).length,
     due: items.filter(item => item.deadline && item.deadline < new Date().toISOString().slice(0, 10) && !['won', 'declined', 'not_eligible', 'closed'].includes(item.status)).length,
-    value: items.reduce((sum, item) => sum + Number(item.estimated_value || 0), 0),
+    value: items.filter(item => item.currency === 'NGN').reduce((sum, item) => sum + Number(item.estimated_value || 0), 0),
   }), [items])
 
   function startNew() {
@@ -163,7 +163,7 @@ export function OpportunityCentre({ supabase, ownerId, leads = [] }: { supabase:
         <div><small>Total opportunities</small><strong>{totals.total}</strong></div>
         <div><small>Active</small><strong>{totals.active}</strong></div>
         <div><small>Past deadlines</small><strong>{totals.due}</strong></div>
-        <div><small>Estimated value</small><strong>{money(totals.value, 'NGN')}</strong></div>
+        <div><small>Estimated value (NGN)</small><strong>{money(totals.value, 'NGN')}</strong></div>
       </div>
 
       {notice && <div className="opportunity-notice" role="status">{notice}</div>}
